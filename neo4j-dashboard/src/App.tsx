@@ -6,7 +6,7 @@ import RightSidebar from "./components/RightSidebar.js";
 import GraphView from "./components/GraphView.js";
 import { mockNodes } from "./data/mockNodes.js";
 import { mockEdges } from "./data/mockEdges.js";
-import type { GraphNode } from "./types/graph.js";
+
 
 function App() {
   const [showWelcome, setShowWelcome] = useState(true);

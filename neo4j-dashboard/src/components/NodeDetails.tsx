@@ -1,17 +1,10 @@
-import type { GraphNode } from "../types/graph.js";
-import type { GraphEdge } from "../types/graph.js";
+import type { GraphNode, GraphEdge } from "../types/graph.js";
+import { NODE_TYPE_BG_CLASSES } from "../utils/nodeColors.js";
 
 interface NodeDetailsProps {
   node: GraphNode | null;
   edges: GraphEdge[];
 }
-
-const typeColors = {
-  root: "bg-pink-500",
-  pillar: "bg-blue-500",
-  objective: "bg-green-500",
-  initiative: "bg-purple-500",
-};
 
 export default function NodeDetails({ node, edges }: NodeDetailsProps) {
   if (!node) {
@@ -31,7 +24,7 @@ export default function NodeDetails({ node, edges }: NodeDetailsProps) {
       <div>
         <span
           className={`inline-block px-3 py-1 rounded-full text-xs font-semibold text-white ${
-            typeColors[node.type]
+            NODE_TYPE_BG_CLASSES[node.type]
           }`}
         >
           {node.type.toUpperCase()}

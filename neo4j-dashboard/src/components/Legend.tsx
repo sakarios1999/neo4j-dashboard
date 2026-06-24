@@ -1,11 +1,10 @@
 import { Network } from "lucide-react";
+import type { NodeType } from "../types/graph.js";
+import { NODE_TYPE_HEX_COLORS, NODE_TYPE_LABELS } from "../utils/nodeColors.js";
 
-const legendItems = [
-  { type: "Root", color: "#ec4899" },
-  { type: "Pillar", color: "#3b82f6" },
-  { type: "Objective", color: "#10b981" },
-  { type: "Initiative", color: "#8b5cf6" },
-];
+const legendItems = (Object.keys(NODE_TYPE_HEX_COLORS) as NodeType[]).map(
+  (type) => ({ type: NODE_TYPE_LABELS[type], color: NODE_TYPE_HEX_COLORS[type] })
+);
 
 export default function Legend() {
   return (

@@ -13,6 +13,7 @@ import "reactflow/dist/style.css";
 import CustomNode from "./CustomNode.js";
 import type { GraphNode, GraphEdge } from "../types/graph.js";
 import { findShortestPath } from "../utils/pathfinding.js";
+import { getNodeHexColor } from "../utils/nodeColors.js";
 
 interface GraphViewProps {
   nodes: GraphNode[];
@@ -94,42 +95,41 @@ export default function GraphView({
     setEdges(reactFlowEdges);
   }, [reactFlowEdges, setEdges]);
 
+  const handlePathSelection = useCallback(
+    (nodeId: string) => {
+      if (!pathStart) {
+        setPathStart(nodeId);
+      } else if (!pathEnd && nodeId !== pathStart) {
+        setPathEnd(nodeId);
+        const path = findShortestPath(pathStart, nodeId, edges);
+        if (path) {
+          setHighlightedPath(path.edges);
+        }
+      }
+    },
+    [pathStart, pathEnd, edges]
+  );
+
   const onConnect = useCallback(
     (params: Connection) => {
       if (isPathMode) {
-        if (!pathStart) {
-          setPathStart(params.source!);
-        } else if (!pathEnd && params.target !== pathStart) {
-          setPathEnd(params.target!);
-          const path = findShortestPath(pathStart, params.target!, edges);
-          if (path) {
-            setHighlightedPath(path.edges);
-          }
-        }
+        handlePathSelection(params.source!);
         return;
       }
       setEdges((eds) => addEdge(params, eds));
     },
-    [isPathMode, pathStart, pathEnd, edges, setEdges]
+    [isPathMode, handlePathSelection, setEdges]
   );
 
   const onNodeClickHandler = useCallback(
-    (event: React.MouseEvent, node: Node) => {
+    (_event: React.MouseEvent, node: Node) => {
       if (isPathMode) {
-        if (!pathStart) {
-          setPathStart(node.id);
-        } else if (!pathEnd && node.id !== pathStart) {
-          setPathEnd(node.id);
-          const path = findShortestPath(pathStart, node.id, edges);
-          if (path) {
-            setHighlightedPath(path.edges);
-          }
-        }
+        handlePathSelection(node.id);
         return;
       }
       onNodeClick(node.id);
     },
-    [isPathMode, pathStart, pathEnd, edges, onNodeClick]
+    [isPathMode, handlePathSelection, onNodeClick]
   );
 
   const resetPathMode = useCallback(() => {
@@ -163,15 +163,9 @@ export default function GraphView({
         <Controls className="bg-black/50 border-white/10" />
         <MiniMap
           className="bg-black/50 border-white/10"
-          nodeColor={(node) => {
-            const colors = {
-              root: "#ec4899",
-              pillar: "#3b82f6",
-              objective: "#10b981",
-              initiative: "#8b5cf6",
-            };
-            return colors[node.data.type as keyof typeof colors] || "#64748b";
-          }}
+          nodeColor={(node) =>
+            getNodeHexColor(node.data.type) ?? "#64748b"
+          }
         />
       </ReactFlow>
 
