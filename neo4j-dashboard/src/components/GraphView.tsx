@@ -40,6 +40,7 @@ export default function GraphView({
   const [pathStart, setPathStart] = useState<string | null>(null);
   const [pathEnd, setPathEnd] = useState<string | null>(null);
   const [highlightedPath, setHighlightedPath] = useState<string[]>([]);
+  const [pathError, setPathError] = useState<string | null>(null);
 
   // Convert mock data to ReactFlow format
   const reactFlowNodes: Node[] = useMemo(() => {
@@ -97,13 +98,23 @@ export default function GraphView({
   const onConnect = useCallback(
     (params: Connection) => {
       if (isPathMode) {
+        if (!params.source || !params.target) {
+          setPathError("Invalid connection: missing source or target node.");
+          return;
+        }
         if (!pathStart) {
-          setPathStart(params.source!);
+          setPathStart(params.source);
+          setPathError(null);
         } else if (!pathEnd && params.target !== pathStart) {
-          setPathEnd(params.target!);
-          const path = findShortestPath(pathStart, params.target!, edges);
+          setPathEnd(params.target);
+          const path = findShortestPath(pathStart, params.target, edges);
           if (path) {
             setHighlightedPath(path.edges);
+            setPathError(null);
+          } else {
+            setPathError(
+              "No path found between the selected nodes."
+            );
           }
         }
         return;
@@ -114,15 +125,21 @@ export default function GraphView({
   );
 
   const onNodeClickHandler = useCallback(
-    (event: React.MouseEvent, node: Node) => {
+    (_event: React.MouseEvent, node: Node) => {
       if (isPathMode) {
         if (!pathStart) {
           setPathStart(node.id);
+          setPathError(null);
         } else if (!pathEnd && node.id !== pathStart) {
           setPathEnd(node.id);
           const path = findShortestPath(pathStart, node.id, edges);
           if (path) {
             setHighlightedPath(path.edges);
+            setPathError(null);
+          } else {
+            setPathError(
+              "No path found between the selected nodes."
+            );
           }
         }
         return;
@@ -136,6 +153,7 @@ export default function GraphView({
     setPathStart(null);
     setPathEnd(null);
     setHighlightedPath([]);
+    setPathError(null);
   }, []);
 
   // Reset path mode when toggled off
@@ -189,6 +207,9 @@ export default function GraphView({
                 <div>Path found! Click "Find Path" again to reset</div>
               )}
             </div>
+            {pathError && (
+              <div className="mt-2 text-red-400 text-xs">{pathError}</div>
+            )}
           </div>
         </div>
       )}
