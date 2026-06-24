@@ -26,7 +26,6 @@ function App() {
 
   const handleFitToView = () => {
     // This would trigger ReactFlow's fitView
-    console.log("Fit to view");
   };
 
   const handleTogglePathMode = () => {
@@ -34,11 +33,11 @@ function App() {
   };
 
   const handleToggleAI = () => {
-    console.log("Toggle AI");
+    // Toggle AI panel (not yet implemented)
   };
 
   const handleViewDocument = () => {
-    console.log("View Document");
+    // View document (not yet implemented)
   };
 
   const handleSearch = (query: string) => {
