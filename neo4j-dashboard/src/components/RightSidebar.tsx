@@ -2,8 +2,11 @@ import { useState } from "react";
 import { BarChart3, Key, Sparkles, X } from "lucide-react";
 import NodeDetails from "./NodeDetails";
 import AIChat from "./AIChat";
-import type { GraphNode } from "../types/graph.js";
-import type { GraphEdge } from "../types/graph.js";
+import SectionCard from "./ui/SectionCard";
+import TabButton from "./ui/TabButton";
+import StatRow from "./ui/StatRow";
+import type { GraphNode, GraphEdge } from "../types/graph.js";
+import { NODE_TYPE_HEX_COLORS } from "../utils/nodeColors.js";
 
 interface RightSidebarProps {
   selectedNode: GraphNode | null;
@@ -41,38 +44,22 @@ export default function RightSidebar({
     { name: "Social Development", connections: 4, type: "pillar" },
   ];
 
-  const typeColors = {
-    root: "#ec4899",
-    pillar: "#3b82f6",
-    objective: "#10b981",
-    initiative: "#8b5cf6",
-  };
 
   return (
     <div className="w-96 bg-black/20 backdrop-blur-xl border-l border-white/10 flex flex-col h-full">
       {/* Header */}
       <div className="p-4 border-b border-white/10 flex items-center justify-between">
         <div className="flex gap-2">
-          <button
+          <TabButton
+            label="Insights"
+            isActive={activeTab === "insights"}
             onClick={() => setActiveTab("insights")}
-            className={`px-3 py-1 rounded text-sm transition-colors ${
-              activeTab === "insights"
-                ? "bg-purple-600 text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Insights
-          </button>
-          <button
+          />
+          <TabButton
+            label="Details"
+            isActive={activeTab === "details"}
             onClick={() => setActiveTab("details")}
-            className={`px-3 py-1 rounded text-sm transition-colors ${
-              activeTab === "details"
-                ? "bg-purple-600 text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Details
-          </button>
+          />
         </div>
         <button
           onClick={onToggleCollapse}
@@ -89,41 +76,17 @@ export default function RightSidebar({
         ) : (
           <div className="p-4 space-y-6">
             {/* Graph Statistics */}
-            <div className="glass-card p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <BarChart3 className="w-4 h-4 text-purple-400" />
-                <h3 className="text-sm font-semibold text-purple-300">
-                  Graph Statistics
-                </h3>
-              </div>
+            <SectionCard icon={<BarChart3 className="w-4 h-4" />} title="Graph Statistics">
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-300">Total Elements:</span>
-                  <span className="text-white font-semibold">22</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-300">Connections:</span>
-                  <span className="text-white font-semibold">35</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-300">Strategic Pillars:</span>
-                  <span className="text-white font-semibold">4</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-300">Objectives:</span>
-                  <span className="text-white font-semibold">13</span>
-                </div>
+                <StatRow label="Total Elements:" value={22} />
+                <StatRow label="Connections:" value={35} />
+                <StatRow label="Strategic Pillars:" value={4} />
+                <StatRow label="Objectives:" value={13} />
               </div>
-            </div>
+            </SectionCard>
 
             {/* Key Strategic Hubs */}
-            <div className="glass-card p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <Key className="w-4 h-4 text-purple-400" />
-                <h3 className="text-sm font-semibold text-purple-300">
-                  Key Strategic Hubs
-                </h3>
-              </div>
+            <SectionCard icon={<Key className="w-4 h-4" />} title="Key Strategic Hubs">
               <div className="space-y-2">
                 {strategicHubs.map((hub, index) => (
                   <div key={hub.name} className="flex items-center gap-2">
@@ -134,7 +97,7 @@ export default function RightSidebar({
                       className="w-2 h-2 rounded-full"
                       style={{
                         backgroundColor:
-                          typeColors[hub.type as keyof typeof typeColors],
+                          NODE_TYPE_HEX_COLORS[hub.type as keyof typeof NODE_TYPE_HEX_COLORS],
                       }}
                     />
                     <span className="text-sm text-gray-300 flex-1 truncate">
@@ -146,22 +109,16 @@ export default function RightSidebar({
                   </div>
                 ))}
               </div>
-            </div>
+            </SectionCard>
 
             {/* AI Strategic Insights */}
-            <div className="glass-card p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-4 h-4 text-purple-400" />
-                <h3 className="text-sm font-semibold text-purple-300">
-                  AI Strategic Insights
-                </h3>
-              </div>
+            <SectionCard icon={<Sparkles className="w-4 h-4" />} title="AI Strategic Insights">
               <p className="text-sm text-gray-300">
                 Select a node to see AI-powered insights about its strategic
                 significance, implementation priorities, and relationships with
                 other NDS3 elements.
               </p>
-            </div>
+            </SectionCard>
           </div>
         )}
       </div>

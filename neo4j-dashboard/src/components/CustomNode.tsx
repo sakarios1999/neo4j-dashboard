@@ -1,5 +1,6 @@
 import { Handle, Position } from "reactflow";
 import type { NodeType } from "../types/graph.js";
+import { getNodeHexColor } from "../utils/nodeColors.js";
 
 interface CustomNodeProps {
   data: {
@@ -9,15 +10,8 @@ interface CustomNodeProps {
   };
 }
 
-const nodeColors = {
-  root: "#ec4899",
-  pillar: "#3b82f6",
-  objective: "#10b981",
-  initiative: "#8b5cf6",
-};
-
 export default function CustomNode({ data }: CustomNodeProps) {
-  const color = nodeColors[data.type];
+  const color = getNodeHexColor(data.type);
 
   return (
     <div
