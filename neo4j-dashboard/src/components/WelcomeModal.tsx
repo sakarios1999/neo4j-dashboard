@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Play, Network, Search, Target, Zap } from "lucide-react";
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Sparkles } from "lucide-react";
 import type { Message } from "../types/graph.js";
 import { mockAIResponses, defaultResponse } from "../data/mockAIResponses.js";
@@ -15,7 +15,9 @@ export default function AIChat() {
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const pendingResponseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -25,7 +27,15 @@ export default function AIChat() {
     scrollToBottom();
   }, [messages, isTyping]);
 
-  const findResponse = (query: string): string => {
+  useEffect(() => {
+    return () => {
+      if (pendingResponseRef.current) {
+        clearTimeout(pendingResponseRef.current);
+      }
+    };
+  }, []);
+
+  const findResponse = useCallback((query: string): string => {
     const lowerQuery = query.toLowerCase();
 
     for (const response of mockAIResponses) {
@@ -35,10 +45,12 @@ export default function AIChat() {
     }
 
     return defaultResponse;
-  };
+  }, []);
 
   const handleSend = () => {
     if (!input.trim()) return;
+
+    setError(null);
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -48,19 +60,27 @@ export default function AIChat() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    const currentInput = input;
     setInput("");
     setIsTyping(true);
 
-    // Simulate AI thinking time
-    setTimeout(() => {
-      const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: findResponse(input),
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiMessage]);
-      setIsTyping(false);
+    pendingResponseRef.current = setTimeout(() => {
+      try {
+        const aiMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: findResponse(currentInput),
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, aiMessage]);
+      } catch (e) {
+        const message =
+          e instanceof Error ? e.message : "Failed to generate response.";
+        setError(message);
+      } finally {
+        setIsTyping(false);
+        pendingResponseRef.current = null;
+      }
     }, 1000 + Math.random() * 1000);
   };
 
@@ -123,6 +143,11 @@ export default function AIChat() {
 
       {/* Input */}
       <div className="p-3 border-t border-white/10">
+        {error && (
+          <div className="mb-2 p-2 bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300">
+            {error}
+          </div>
+        )}
         <div className="flex gap-2">
           <input
             type="text"
